@@ -111,6 +111,50 @@
    "cv": 1,
    "estado": "",
    "nota": ""
+  },
+  {
+   "fecha": "2026-12-02",
+   "hora": "4:30 pm",
+   "campo": "Estadio Almanza",
+   "local": "talentos",
+   "visita": "uchb",
+   "cl": null,
+   "cv": null,
+   "estado": "",
+   "nota": ""
+  },
+  {
+   "fecha": "2026-12-03",
+   "hora": "4:00 pm",
+   "campo": "Estadio Villa",
+   "local": "guerreros",
+   "visita": "dorados-c",
+   "cl": null,
+   "cv": null,
+   "estado": "",
+   "nota": ""
+  },
+  {
+   "fecha": "2026-12-03",
+   "hora": "4:00 pm",
+   "campo": "Campo César Vega",
+   "local": "bachilleres",
+   "visita": "dorados-b",
+   "cl": null,
+   "cv": null,
+   "estado": "",
+   "nota": ""
+  },
+  {
+   "fecha": "2026-12-04",
+   "hora": "4:00 pm",
+   "campo": "Estadio Villa",
+   "local": "yankees",
+   "visita": "dorados-a",
+   "cl": null,
+   "cv": null,
+   "estado": "",
+   "nota": ""
   }
  ]
 }

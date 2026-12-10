@@ -17,7 +17,7 @@ Pestaña *Reportes* (en celular, botón de la barra inferior). Filtros por torne
 
 - **Peloteros**: juegos asistidos y % de asistencia, cargado, pagado, debe, último juego y estatus; orden por asistencia, adeudo o A–Z; matriz de asistencia juego por juego (✓ pagó · ● debe · – no asistió).
 - **Costos de ampayeo**: costo total y promedio por juego, desglose por campo, por número de ampayers y por torneo, y detalle juego por juego con cuota, cobrado y caja.
-- **Descargar Excel** (CSV) y **WhatsApp** con el resumen del reporte.
+- **Descargar Excel** (.xlsx con hojas Resumen, Peloteros, Ampayeo por juego, Por campo, Por ampayers y Por torneo según el reporte) y **WhatsApp** con el detalle del costo de ampayeo juego por juego.
 
 ## Recuperar contraseña
 

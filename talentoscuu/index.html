@@ -915,40 +915,98 @@ function repAmpayeo(){
   $('#repBody').querySelectorAll('[data-g]').forEach(el => el.onclick = () => verJuego(Number(el.dataset.g)));
 }
 
-// ---- Exportar a Excel (CSV) y compartir
-function exportarCsv(){
-  const q = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? '"' + t.replace(/"/g,'""') + '"' : t; };
-  const num = n => (Math.round((Number(n)||0)*100)/100).toFixed(2);
-  let rows;
+// ---- Detalle de ampayeo por juego (compartido por Excel y WhatsApp)
+function detalleAmp(juegos){
+  return juegos.map(g => { const cs = S.cargos.filter(c=>c.juego_id===g.id), rr = resumen(cs), costo = Number(g.costo_total)||0;
+    return { g, fecha:g.fecha, torneo:tName(g.torneo_id), rival:g.rival, campo:campoName(g.campo_id)||'SIN CAMPO', amp:g.num_ampayers||1, costo,
+      asist:cs.length, cuota:Math.max(0,...cs.map(c=>Number(c.monto))), proporcional: cs.length ? costo/cs.length : 0, cargado:rr.total, cobrado:rr.pagado, pendiente:rr.pendiente, caja:Math.max(0, rr.total-costo) }; });
+}
+const lineaAmp = d => `• ${fdateW(d.fecha)} vs ${d.rival}\n   📍 ${d.campo} · ${d.amp} amp. · *${money(d.costo)}*\n   👥 ${d.asist} asist. · cuota ${money(d.cuota)}${d.caja>0.004?` · caja +${money(d.caja)}`:''}`;
+
+// ---- Exportar a Excel (.xlsx con varias hojas; si no carga la librería, CSV) y compartir
+let XLSXlib = null;
+function cargarXlsx(){
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (XLSXlib) return XLSXlib;
+  return XLSXlib = new Promise((ok, err) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    sc.onload = () => window.XLSX ? ok(window.XLSX) : (XLSXlib = null, err(new Error('xlsx'))); sc.onerror = () => { XLSXlib = null; err(new Error('xlsx')); }; document.head.append(sc); });
+}
+function hojasReporte(){
+  const { juegos } = datosRep(), det = detalleAmp(juegos), cj = caja(juegos), amp = juegos.reduce((s,g)=>s+(g.num_ampayers||1),0);
+  const resumenH = [['TALENTOS CUU'], [repV==='jug' ? 'Reporte de peloteros' : 'Reporte de costos de ampayeo'], ['Torneo / liga', repNombre()], ['Periodo', rangoTxt()], ['Generado', fdate(today())], [],
+    ['Juegos', juegos.length], ['Ampayers (total)', amp], ['Costo de ampayeo', cj.costo], ['Promedio por juego', juegos.length ? cj.costo/juegos.length : 0],
+    ['Cargado a peloteros', det.reduce((s,d)=>s+d.cargado,0)], ['Cobrado', det.reduce((s,d)=>s+d.cobrado,0)], ['Pendiente', det.reduce((s,d)=>s+d.pendiente,0)],
+    ['Caja esperada', cj.esperada], ['Caja acumulada', cj.acumulada]];
+  const ampH = [['Fecha','Torneo','Rival','Campo','Ampayers','Costo ampayeo','Asistentes','Costo proporcional c/u','Cuota cobrada c/u','Cargado','Cobrado','Pendiente','Caja'],
+    ...det.map(d=>[d.fecha, d.torneo, d.rival, d.campo, d.amp, d.costo, d.asist, Math.round(d.proporcional*100)/100, d.cuota, d.cargado, d.cobrado, d.pendiente, d.caja]),
+    ['TOTAL','','','', amp, cj.costo, det.reduce((s,d)=>s+d.asist,0), '', '', det.reduce((s,d)=>s+d.cargado,0), det.reduce((s,d)=>s+d.cobrado,0), det.reduce((s,d)=>s+d.pendiente,0), cj.esperada]];
+  const grupo = (titulo, filas, fmt) => [[titulo,'Juegos','Ampayers','Costo','Promedio','Caja'], ...filas.map(f=>[fmt(f.k), f.n, f.amp, f.costo, Math.round(f.prom*100)/100, f.caja])];
+  const hojas = [['Resumen', resumenH]];
   if (repV==='jug') {
-    const { juegos, filas } = filasPeloteros();
-    rows = [['Pelotero','Juegos asistidos','Juegos del periodo','Asistencia %','Ampayeo (parte proporcional)','Cargado','Pagado','Debe','Último juego'],
-      ...filas.map(f=>[jName(f.id), f.n, juegos.length, f.asist, num(f.amp), num(f.total), num(f.pagado), num(f.debe), f.ultimo])];
+    const { filas, costo } = filasPeloteros();
+    hojas.push(['Peloteros', [['Pelotero','Juegos asistidos','Juegos del periodo','Asistencia %','Ampayeo (parte proporcional)','Cargado','Pagado','Debe','Último juego'],
+      ...filas.map(f=>[jName(f.id), f.n, juegos.length, f.asist, Math.round(f.amp*100)/100, f.total, f.pagado, f.debe, f.ultimo]),
+      ['TOTAL', filas.reduce((s,f)=>s+f.n,0), juegos.length, '', costo, filas.reduce((s,f)=>s+f.total,0), filas.reduce((s,f)=>s+f.pagado,0), filas.reduce((s,f)=>s+f.debe,0), '']]]);
+    hojas.push(['Ampayeo por juego', ampH]);
   } else {
-    const { juegos } = datosRep();
-    rows = [['Fecha','Torneo','Rival','Campo','Ampayers','Costo ampayeo','Asistentes','Cuota','Cargado','Cobrado','Caja'],
-      ...juegos.map(g=>{ const cs = S.cargos.filter(c=>c.juego_id===g.id), rr = resumen(cs);
-        return [g.fecha, tName(g.torneo_id), g.rival, campoName(g.campo_id), g.num_ampayers||1, num(g.costo_total), cs.length, num(Math.max(0,...cs.map(c=>Number(c.monto)))), num(rr.total), num(rr.pagado), num(caja([g]).esperada)]; })];
+    hojas.push(['Ampayeo por juego', ampH]);
+    hojas.push(['Por campo', grupo('Campo', agrupar(juegos, g=>g.campo_id||0), k => k ? campoName(k) : 'SIN CAMPO')]);
+    hojas.push(['Por ampayers', grupo('Ampayers', agrupar(juegos, g=>g.num_ampayers||1).sort((a,b)=>a.k-b.k), k => `${k} ampayer${k>1?'s':''}`)]);
+    if (!repT) hojas.push(['Por torneo', grupo('Torneo', agrupar(juegos, g=>g.torneo_id), k => tName(k))]);
   }
-  const csv = '﻿' + rows.map(r=>r.map(q).join(',')).join('\r\n');
-  const nombre = `talentoscuu_${repV==='jug'?'peloteros':'ampayeo'}_${repNombre().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-')}_${today()}.csv`;
-  const url = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
-  const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.append(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url), 4000); toast('Reporte descargado');
+  return hojas;
+}
+function nombreArchivo(ext){ return `talentoscuu_${repV==='jug'?'peloteros':'ampayeo'}_${repNombre().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-')}_${today()}.${ext}`; }
+function descargar(blob, nombre){
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = nombre; document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+async function exportarCsv(){
+  const hojas = hojasReporte(), btn = $('#repCsv'); btn.disabled = true;
+  try {
+    const X = await cargarXlsx(), wb = X.utils.book_new();
+    hojas.forEach(([nombre, filas]) => {
+      const ws = X.utils.aoa_to_sheet(filas);
+      const ancho = filas.reduce((w,r)=>r.map((v,i)=>Math.max(w[i]||8, String(v??'').length+2)), []);
+      ws['!cols'] = ancho.map(w=>({ wch: Math.min(w, 40) }));
+      const rng = X.utils.decode_range(ws['!ref']);
+      for (let R = 1; R <= rng.e.r; R++) for (let C = 0; C <= rng.e.c; C++) {
+        const cell = ws[X.utils.encode_cell({ r:R, c:C })], head = String((filas[0]||[])[C]||'') + ' ' + String((filas[R]||[])[0]||'');
+        if (cell && cell.t === 'n' && /costo|cargado|cobrado|pagado|debe|pendiente|caja|cuota|promedio|ampayeo \(|proporcional/i.test(head)) cell.z = '"$"#,##0.00';
+      }
+      X.utils.book_append_sheet(wb, ws, nombre);
+    });
+    X.writeFile(wb, nombreArchivo('xlsx'));
+    toast('Excel descargado');
+  } catch {
+    // Sin conexión a la librería: CSV con todas las secciones
+    const q = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? '"' + t.replace(/"/g,'""') + '"' : t; };
+    const csv = '﻿' + hojas.map(([n, filas]) => [[n.toUpperCase()], ...filas].map(r=>r.map(q).join(',')).join('\r\n')).join('\r\n\r\n');
+    descargar(new Blob([csv], { type:'text/csv;charset=utf-8' }), nombreArchivo('csv'));
+    toast('Reporte descargado (CSV)');
+  } finally { btn.disabled = false; }
 }
 function txtRepJug(){
   const { juegos, ids, filas, costo } = filasPeloteros(), r = resumen(S.cargos.filter(c=>ids.has(c.juego_id)));
-  return [`⚾ *TALENTOS CUU*`, `*Reporte de peloteros*`, LINEA, `🏆 ${repNombre()}`, `📅 ${rangoTxt()} · ${juegos.length} juegos`, `💵 Costo de ampayeo: ${money(costo)}`, LINEA,
-    ...filas.map((f,i)=>`${i+1}. ${jName(f.id)} — ${f.n}/${juegos.length} juegos${f.debe>0.004?` · debe *${money(f.debe)}*`:(f.n?' ✔️':'')}`),
-    LINEA, `💵 Cargado: ${money(r.total)}`, `✅ Pagado: ${money(r.pagado)}`, `⏳ *Pendiente: ${money(r.pendiente)}*`].join('\n');
+  const det = detalleAmp(juegos), amp = juegos.reduce((s,g)=>s+(g.num_ampayers||1),0);
+  return [`⚾ *TALENTOS CUU*`, `*Reporte de peloteros*`, LINEA, `🏆 ${repNombre()}`, `📅 ${rangoTxt()} · ${juegos.length} juegos`, LINEA,
+    `💵 *COSTO DE AMPAYEO · ${money(costo)}*`, `${juegos.length} juegos · ${amp} ampayer${amp!==1?'s':''} · prom. ${money(juegos.length?costo/juegos.length:0)}`, '',
+    ...det.map(lineaAmp), LINEA,
+    `👥 *PELOTEROS*`,
+    ...filas.map((f,i)=>`${i+1}. ${jName(f.id)} — ${f.n}/${juegos.length} juegos · ampayeo ${money(f.amp)}${f.debe>0.004?` · debe *${money(f.debe)}*`:(f.n?' ✔️':'')}`),
+    LINEA, `💵 Costo ampayeo: ${money(costo)}`, `🧾 Cargado: ${money(r.total)}`, `✅ Pagado: ${money(r.pagado)}`, `⏳ *Pendiente: ${money(r.pendiente)}*`,
+    r.total-costo>0.004 ? `💰 Caja: +${money(r.total-costo)}` : null].filter(x=>x!==null).join('\n');
 }
 function txtRepAmp(){
   const { juegos } = datosRep(), cj = caja(juegos), amp = juegos.reduce((s,g)=>s+(g.num_ampayers||1),0);
-  const campos = agrupar(juegos, g=>g.campo_id||0);
+  const campos = agrupar(juegos, g=>g.campo_id||0), nums = agrupar(juegos, g=>g.num_ampayers||1).sort((a,b)=>a.k-b.k), det = detalleAmp(juegos);
+  const cobrado = det.reduce((s,d)=>s+d.cobrado,0), cargado = det.reduce((s,d)=>s+d.cargado,0);
   return [`⚾ *TALENTOS CUU*`, `*Reporte de ampayeo*`, LINEA, `🏆 ${repNombre()}`, `📅 ${rangoTxt()}`, LINEA,
     `🎯 Juegos: ${juegos.length} · ${amp} ampayer${amp!==1?'s':''}`, `💵 *Costo total: ${money(cj.costo)}*`, `📊 Promedio: ${money(juegos.length?cj.costo/juegos.length:0)} por juego`, '',
-    `📍 *Por campo*`, ...campos.map(f=>`• ${f.k?campoName(f.k):'SIN CAMPO'}: ${f.n} juego${f.n!==1?'s':''} · ${money(f.costo)}`), '',
-    `💰 Caja: ${money(cj.acumulada)} (esperada ${money(cj.esperada)})`].join('\n');
+    `📍 *Por campo*`, ...campos.map(f=>`• ${f.k?campoName(f.k):'SIN CAMPO'}: ${f.n} juego${f.n!==1?'s':''} · ${money(f.costo)} (prom. ${money(f.prom)})`), '',
+    `👨‍⚖️ *Por número de ampayers*`, ...nums.map(f=>`• ${f.k} ampayer${f.k>1?'s':''}: ${f.n} juego${f.n!==1?'s':''} · ${money(f.costo)}`), LINEA,
+    `📋 *JUEGO POR JUEGO*`, ...det.slice().reverse().map(lineaAmp), LINEA,
+    `🧾 Cargado a peloteros: ${money(cargado)}`, `✅ Cobrado: ${money(cobrado)} (${pct(cobrado,cargado)}%)`, `💰 Caja: ${money(cj.acumulada)} (esperada ${money(cj.esperada)})`].join('\n');
 }
 
 // ---------- Nuevo juego ----------

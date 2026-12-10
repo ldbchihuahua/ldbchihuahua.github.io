@@ -698,11 +698,11 @@ function renderDash(){
     }).filter(f => f.n > 0 || f.t.activo);
     html += `<div class="card"><h3 style="margin-top:0">Consolidado por torneo / liga</h3>
       <div class="mlist">${filas.map(f => `<div class="mi" data-t="${f.t.id}"><div class="r1"><span class="t">${esc(f.t.nombre)}</span>${f.pendiente>0.004?`<span class="amt warn">${money(f.pendiente)}</span>`:'<span class="pill ok">Al corriente</span>'}</div>
-        <div class="sub">${f.n} juegos · cobrado ${money(f.pagado)} de ${money(f.total)} · caja ${money(f.cj.acumulada)}</div><div class="bar"><i style="width:${pct(f.pagado,f.total)}%"></i></div></div>`).join('')}</div>
+        <div class="sub">${f.n} juegos · ampayeo ${money(f.cj.costo)} · cobrado ${money(f.pagado)} de ${money(f.total)} · caja ${money(f.cj.acumulada)}</div><div class="bar"><i style="width:${pct(f.pagado,f.total)}%"></i></div></div>`).join('')}</div>
       <div class="scroll"><table class="desk">
-      <thead><tr><th>Torneo / liga</th><th>Tipo</th><th class="num">Ampayeo</th><th class="num">Juegos</th><th class="num">Total</th><th class="num">Cobrado</th><th class="num">Por cobrar</th><th class="num">Caja</th><th>Avance</th></tr></thead><tbody>
-      ${filas.map(f => `<tr class="click" data-t="${f.t.id}"><td><b>${esc(f.t.nombre)}</b></td><td>${f.t.tipo}</td><td class="num">${money(f.t.costo_ampayeo)}</td><td class="num">${f.n}</td><td class="num">${money(f.total)}</td><td class="num">${money(f.pagado)}</td><td class="num">${money(f.pendiente)}</td><td class="num">${money(f.cj.acumulada)}</td><td><div class="bar"><i style="width:${pct(f.pagado,f.total)}%"></i></div></td></tr>`).join('') || '<tr><td colspan="8" class="muted">Sin torneos todavía.</td></tr>'}
-      </tbody><tfoot><tr><td colspan="3">Total</td><td class="num">${juegos.length}</td><td class="num">${money(r.total)}</td><td class="num">${money(r.pagado)}</td><td class="num">${money(r.pendiente)}</td><td class="num">${money(cj.acumulada)}</td><td></td></tr></tfoot></table></div></div>`;
+      <thead><tr><th>Torneo / liga</th><th>Tipo</th><th class="num">Tarifa base</th><th class="num">Juegos</th><th class="num">Costo ampayeo</th><th class="num">A cobrar</th><th class="num">Cobrado</th><th class="num">Por cobrar</th><th class="num">Caja</th><th>Avance</th></tr></thead><tbody>
+      ${filas.map(f => `<tr class="click" data-t="${f.t.id}"><td><b>${esc(f.t.nombre)}</b></td><td>${f.t.tipo}</td><td class="num">${money(f.t.costo_ampayeo)}</td><td class="num">${f.n}</td><td class="num">${money(f.cj.costo)}</td><td class="num">${money(f.total)}</td><td class="num">${money(f.pagado)}</td><td class="num">${money(f.pendiente)}</td><td class="num">${money(f.cj.acumulada)}</td><td><div class="bar"><i style="width:${pct(f.pagado,f.total)}%"></i></div></td></tr>`).join('') || '<tr><td colspan="8" class="muted">Sin torneos todavía.</td></tr>'}
+      </tbody><tfoot><tr><td colspan="3">Total</td><td class="num">${juegos.length}</td><td class="num">${money(cj.costo)}</td><td class="num">${money(r.total)}</td><td class="num">${money(r.pagado)}</td><td class="num">${money(r.pendiente)}</td><td class="num">${money(cj.acumulada)}</td><td></td></tr></tfoot></table></div></div>`;
   }
 
   // Por jugador
@@ -828,19 +828,22 @@ function renderRep(){ repV==='jug' ? repPeloteros() : repAmpayeo(); }
 function filasPeloteros(){
   const { juegos, ids } = datosRep();
   const m = new Map();
-  if (repT) rosterOf(Number(repT)).forEach(j => m.set(j.id, { id:j.id, n:0, total:0, pagado:0, ultimo:'' }));
+  const asis = new Map(); S.cargos.forEach(c => { if (ids.has(c.juego_id)) asis.set(c.juego_id, (asis.get(c.juego_id)||0)+1); });
+  if (repT) rosterOf(Number(repT)).forEach(j => m.set(j.id, { id:j.id, n:0, total:0, pagado:0, amp:0, ultimo:'' }));
   S.cargos.filter(c=>ids.has(c.juego_id)).forEach(c => {
-    const o = m.get(c.jugador_id) || { id:c.jugador_id, n:0, total:0, pagado:0, ultimo:'' };
+    const o = m.get(c.jugador_id) || { id:c.jugador_id, n:0, total:0, pagado:0, amp:0, ultimo:'' };
     const g = byId(S.juegos, c.juego_id);
+    o.amp += (Number(g.costo_total)||0) / (asis.get(g.id)||1);
     o.n++; o.total += Number(c.monto); if (c.pagado) o.pagado += Number(c.monto); if (g.fecha > o.ultimo) o.ultimo = g.fecha;
     m.set(c.jugador_id, o);
   });
   const filas = [...m.values()].map(o => ({ ...o, debe:o.total-o.pagado, asist: pct(o.n, juegos.length) }));
   const orden = { asist:(a,b)=>b.n-a.n || jName(a.id).localeCompare(jName(b.id)), deuda:(a,b)=>b.debe-a.debe || jName(a.id).localeCompare(jName(b.id)), az:(a,b)=>jName(a.id).localeCompare(jName(b.id)) }[repOrden];
-  return { juegos, ids, filas: filas.sort(orden) };
+  const costo = juegos.reduce((s,g)=>s+(Number(g.costo_total)||0),0);
+  return { juegos, ids, filas: filas.sort(orden), costo };
 }
 function repPeloteros(){
-  const { juegos, ids, filas } = filasPeloteros();
+  const { juegos, ids, filas, costo } = filasPeloteros();
   const r = resumen(S.cargos.filter(c=>ids.has(c.juego_id)));
   const conJuego = filas.filter(f=>f.n>0), prom = conJuego.length ? Math.round(conJuego.reduce((s,f)=>s+f.asist,0)/conJuego.length) : 0;
   const estatus = f => f.n===0 ? '<span class="pill mid">Sin juegos</span>' : f.debe<=0.004 ? '<span class="pill ok">Al corriente</span>' : f.pagado>0 ? '<span class="pill mid">Parcial</span>' : '<span class="pill warn">Debe</span>';
@@ -848,23 +851,25 @@ function repPeloteros(){
     <h3>Peloteros · ${esc(repNombre())}</h3><p class="small muted" style="margin:-4px 0 10px">${esc(rangoTxt())}</p>
     <dl class="kpis">
       <div><dt>Peloteros</dt><dd>${conJuego.length}<small>${filas.length-conJuego.length ? (filas.length-conJuego.length)+' sin jugar' : 'con al menos 1 juego'}</small></dd></div>
-      <div><dt>Juegos</dt><dd>${juegos.length}</dd></div>
+      <div><dt>Costo ampayeo</dt><dd>${money(costo)}<small>${juegos.length} juego${juegos.length!==1?'s':''} · prom. ${money(juegos.length?costo/juegos.length:0)}</small></dd></div>
       <div><dt>Asistencia prom.</dt><dd>${prom}%</dd></div>
-      <div><dt>Cargado</dt><dd>${money(r.total)}</dd></div>
+      <div><dt>Cargado</dt><dd>${money(r.total)}<small>${r.total-costo>0.004?`incluye caja +${money(r.total-costo)}`:'cuotas de peloteros'}</small></dd></div>
       <div><dt>Pagado</dt><dd class="ok">${money(r.pagado)}</dd></div>
       <div><dt>Debe</dt><dd class="warn">${money(r.pendiente)}</dd></div>
     </dl>
     <div class="chips" style="margin-bottom:10px">${[['asist','Más asistencia'],['deuda','Más adeudo'],['az','A–Z']].map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${repOrden===k}">${l}</button>`).join('')}</div>
     <div class="mlist">${filas.map(f=>`<div class="mi" data-j="${f.id}"><div class="r1"><span class="t">${esc(jName(f.id))}</span>${f.debe>0.004?`<span class="amt warn">Debe ${money(f.debe)}</span>`:estatus(f)}</div>
-      <div class="sub">${f.n} de ${juegos.length} juegos (${f.asist}%) · cargado ${money(f.total)} · pagó ${money(f.pagado)}</div><div class="bar"><i style="width:${f.asist}%"></i></div></div>`).join('') || '<p class="muted">Sin datos para este filtro.</p>'}</div>
-    <div class="scroll"><table class="desk"><thead><tr><th>#</th><th>Pelotero</th><th class="num">Juegos</th><th>Asistencia</th><th class="num">Cargado</th><th class="num">Pagado</th><th class="num">Debe</th><th>Último juego</th><th>Estatus</th></tr></thead><tbody>
-    ${filas.map((f,i)=>`<tr class="click" data-j="${f.id}"><td class="muted">${i+1}</td><td><b>${esc(jName(f.id))}</b></td><td class="num">${f.n} / ${juegos.length}</td><td><div class="minibar"><div class="bar"><i style="width:${f.asist}%"></i></div><span class="small">${f.asist}%</span></div></td><td class="num">${money(f.total)}</td><td class="num">${money(f.pagado)}</td><td class="num">${money(f.debe)}</td><td>${f.ultimo?fdate(f.ultimo):'—'}</td><td>${estatus(f)}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">Sin datos para este filtro.</td></tr>'}
-    </tbody><tfoot><tr><td></td><td>Total</td><td class="num">${filas.reduce((s,f)=>s+f.n,0)}</td><td>${prom}% prom.</td><td class="num">${money(r.total)}</td><td class="num">${money(r.pagado)}</td><td class="num">${money(r.pendiente)}</td><td></td><td></td></tr></tfoot></table></div></div>`;
+      <div class="sub">${f.n} de ${juegos.length} juegos (${f.asist}%) · ampayeo ${money(f.amp)} · cargado ${money(f.total)} · pagó ${money(f.pagado)}</div><div class="bar"><i style="width:${f.asist}%"></i></div></div>`).join('') || '<p class="muted">Sin datos para este filtro.</p>'}</div>
+    <div class="scroll"><table class="desk"><thead><tr><th>#</th><th>Pelotero</th><th class="num">Juegos</th><th>Asistencia</th><th class="num" title="Parte proporcional del costo de ampayeo de los juegos a los que asistió">Ampayeo</th><th class="num">Cargado</th><th class="num">Pagado</th><th class="num">Debe</th><th>Último juego</th><th>Estatus</th></tr></thead><tbody>
+    ${filas.map((f,i)=>`<tr class="click" data-j="${f.id}"><td class="muted">${i+1}</td><td><b>${esc(jName(f.id))}</b></td><td class="num">${f.n} / ${juegos.length}</td><td><div class="minibar"><div class="bar"><i style="width:${f.asist}%"></i></div><span class="small">${f.asist}%</span></div></td><td class="num">${money(f.amp)}</td><td class="num">${money(f.total)}</td><td class="num">${money(f.pagado)}</td><td class="num">${money(f.debe)}</td><td>${f.ultimo?fdate(f.ultimo):'—'}</td><td>${estatus(f)}</td></tr>`).join('') || '<tr><td colspan="10" class="muted">Sin datos para este filtro.</td></tr>'}
+    </tbody><tfoot><tr><td></td><td>Total</td><td class="num">${filas.reduce((s,f)=>s+f.n,0)}</td><td>${prom}% prom.</td><td class="num">${money(costo)}</td><td class="num">${money(r.total)}</td><td class="num">${money(r.pagado)}</td><td class="num">${money(r.pendiente)}</td><td></td><td></td></tr></tfoot></table></div></div>`;
   if (juegos.length && filas.length) {
     h += `<div class="card rep-sec"><details ${juegos.length<=12?'open':''}><summary style="cursor:pointer"><h3 style="display:inline">Asistencia juego por juego</h3></summary>
       <div class="scroll mxwrap" style="margin-top:10px"><table class="matrix"><thead><tr><th>Pelotero</th>${juegos.map(g=>`<th title="${esc(g.rival)}">${new Date(g.fecha+'T12:00:00').toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit'})}<br><span class="muted">${esc(g.rival.slice(0,8))}</span></th>`).join('')}<th>Total</th></tr></thead><tbody>
       ${filas.map(f=>`<tr><td>${esc(jName(f.id))}</td>${juegos.map(g=>{ const c = S.cargos.find(x=>x.juego_id===g.id && x.jugador_id===f.id); return c ? (c.pagado?'<td class="ok" title="Pagó">✓</td>':'<td class="no" title="Debe">●</td>') : '<td class="na">–</td>'; }).join('')}<td><b>${f.n}</b></td></tr>`).join('')}
-      </tbody><tfoot><tr><td>Asistentes</td>${juegos.map(g=>`<td>${S.cargos.filter(c=>c.juego_id===g.id).length}</td>`).join('')}<td></td></tr></tfoot></table></div>
+      </tbody><tfoot><tr><td>Asistentes</td>${juegos.map(g=>`<td>${S.cargos.filter(c=>c.juego_id===g.id).length}</td>`).join('')}<td>${S.cargos.filter(c=>ids.has(c.juego_id)).length}</td></tr>
+      <tr><td>Costo ampayeo</td>${juegos.map(g=>`<td>${money(g.costo_total)}</td>`).join('')}<td>${money(costo)}</td></tr>
+      <tr><td>Cuota c/u</td>${juegos.map(g=>`<td>${money(Math.max(0,...S.cargos.filter(c=>c.juego_id===g.id).map(c=>Number(c.monto))))}</td>`).join('')}<td></td></tr></tfoot></table></div>
       <p class="leyenda"><span style="color:var(--ok);font-weight:700">✓</span> asistió y pagó · <span style="color:var(--warn);font-weight:700">●</span> asistió y debe · – no asistió</p></details></div>`;
   }
   $('#repBody').innerHTML = h;
@@ -917,8 +922,8 @@ function exportarCsv(){
   let rows;
   if (repV==='jug') {
     const { juegos, filas } = filasPeloteros();
-    rows = [['Pelotero','Juegos asistidos','Juegos del periodo','Asistencia %','Cargado','Pagado','Debe','Último juego'],
-      ...filas.map(f=>[jName(f.id), f.n, juegos.length, f.asist, num(f.total), num(f.pagado), num(f.debe), f.ultimo])];
+    rows = [['Pelotero','Juegos asistidos','Juegos del periodo','Asistencia %','Ampayeo (parte proporcional)','Cargado','Pagado','Debe','Último juego'],
+      ...filas.map(f=>[jName(f.id), f.n, juegos.length, f.asist, num(f.amp), num(f.total), num(f.pagado), num(f.debe), f.ultimo])];
   } else {
     const { juegos } = datosRep();
     rows = [['Fecha','Torneo','Rival','Campo','Ampayers','Costo ampayeo','Asistentes','Cuota','Cargado','Cobrado','Caja'],
@@ -932,8 +937,8 @@ function exportarCsv(){
   setTimeout(()=>URL.revokeObjectURL(url), 4000); toast('Reporte descargado');
 }
 function txtRepJug(){
-  const { juegos, ids, filas } = filasPeloteros(), r = resumen(S.cargos.filter(c=>ids.has(c.juego_id)));
-  return [`⚾ *TALENTOS CUU*`, `*Reporte de peloteros*`, LINEA, `🏆 ${repNombre()}`, `📅 ${rangoTxt()} · ${juegos.length} juegos`, LINEA,
+  const { juegos, ids, filas, costo } = filasPeloteros(), r = resumen(S.cargos.filter(c=>ids.has(c.juego_id)));
+  return [`⚾ *TALENTOS CUU*`, `*Reporte de peloteros*`, LINEA, `🏆 ${repNombre()}`, `📅 ${rangoTxt()} · ${juegos.length} juegos`, `💵 Costo de ampayeo: ${money(costo)}`, LINEA,
     ...filas.map((f,i)=>`${i+1}. ${jName(f.id)} — ${f.n}/${juegos.length} juegos${f.debe>0.004?` · debe *${money(f.debe)}*`:(f.n?' ✔️':'')}`),
     LINEA, `💵 Cargado: ${money(r.total)}`, `✅ Pagado: ${money(r.pagado)}`, `⏳ *Pendiente: ${money(r.pendiente)}*`].join('\n');
 }

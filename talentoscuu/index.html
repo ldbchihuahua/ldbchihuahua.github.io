@@ -186,6 +186,9 @@ html:not([data-device=desktop]) .only-desk{display:none}
   .kpis:has(>div:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:379px){
+  .rep-filters{grid-template-columns:minmax(0,1fr)!important}
+  .seg .xs-hide{display:none}
+  .bnav button{font-size:.62rem!important;letter-spacing:0!important}
   .g2{grid-template-columns:minmax(0,1fr)!important}
   .top h1 small{display:none}
   .stickybar .btn .xs-hide{display:none}
@@ -198,11 +201,32 @@ html:not([data-device=desktop]) .only-desk{display:none}
   html .top img{width:32px;height:32px}
   html .top h1{font-size:1rem}
   html .top h1 small{display:none}
-  html .bnav{grid-template-columns:repeat(4,1fr)}
+  html .bnav{grid-template-columns:repeat(5,1fr)}
   html .bnav button{flex-direction:row;justify-content:center;gap:8px;padding:6px 2px}
   html .bnav svg{width:20px;height:20px}
   html main{padding-bottom:70px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
   html .stickybar{bottom:calc(44px + env(safe-area-inset-bottom,0px))}
+}
+/* --- Reportes --- */
+.rep-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.rep-head h2{margin:0}
+.rep-filters{display:grid;gap:10px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+.rep-sec h3{margin:0 0 8px}
+.matrix{border-collapse:separate;border-spacing:0;font-size:.85rem}
+.matrix th,.matrix td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.matrix th{font-size:.72rem;line-height:1.15;vertical-align:bottom}
+.matrix th:first-child,.matrix td:first-child{position:sticky;left:0;background:var(--bg);text-align:left;z-index:1;max-width:170px;overflow:hidden;text-overflow:ellipsis;box-shadow:1px 0 0 var(--line)}
+.matrix td.ok{color:var(--ok);font-weight:700}.matrix td.no{color:var(--warn);font-weight:700}.matrix td.na{color:#c9c3d8}
+.matrix tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.scroll.mxwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.leyenda{font-size:.82rem;color:var(--muted);margin:6px 0 0}
+.minibar{display:flex;align-items:center;gap:8px}.minibar .bar{flex:1;min-width:50px}
+@media (max-width:700px), (max-height:500px) and (pointer:coarse){
+  .rep-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .rep-filters label:first-child{grid-column:1/-1}
+  .rep-head .actions{width:100%}
+  .rep-head .actions .btn{flex:1;white-space:nowrap}
+  .bnav button{font-size:.7rem;letter-spacing:.02em}
 }
 /* --- UX v2 --- */
 .mlist{display:none}
@@ -244,7 +268,7 @@ details.more summary{cursor:pointer;color:var(--purple);font-family:var(--label)
   .top .who button{display:none} /* Instalar y Salir viven en «Más» */
   nav{display:none}
   .top{padding-bottom:10px}
-  .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -4px 14px rgba(30,15,70,.08)}
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -4px 14px rgba(30,15,70,.08)}
   .bnav button{background:none;border:0;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--label);font-weight:700;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);cursor:pointer}
   .bnav svg{width:24px;height:24px}
   .bnav button[aria-current="page"]{color:var(--purple)}
@@ -368,6 +392,7 @@ details.more summary{cursor:pointer;color:var(--purple);font-family:var(--label)
       <button data-tab="dash">Dashboard</button>
       <button data-tab="nuevo">Nuevo juego</button>
       <button data-tab="juegos">Juegos</button>
+      <button data-tab="reportes">Reportes</button>
       <button data-tab="torneos" class="adm">Torneos</button>
       <button data-tab="campos" class="adm">Campos</button>
       <button data-tab="tarifas" class="adm">Tarifas</button>
@@ -380,8 +405,9 @@ details.more summary{cursor:pointer;color:var(--purple);font-family:var(--label)
   <main id="main"></main>
   <nav class="bnav" id="bnav" aria-label="Navegación">
     <button data-tab="dash"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Dashboard</button>
-    <button data-tab="nuevo" class="plus"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Juego</button>
     <button data-tab="juegos"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Juegos</button>
+    <button data-tab="nuevo" class="plus"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Juego</button>
+    <button data-tab="reportes"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>Reportes</button>
     <button data-tab="mas"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>Más</button>
   </nav>
 </div>
@@ -556,7 +582,7 @@ function go(t){
   tab = t;
   document.querySelectorAll('#nav button, #bnav button').forEach(b => { const on = b.dataset.tab===t || (b.dataset.tab==='mas' && ADMIN_TABS.some(x=>x[0]===t)); if (on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   scrollTo(0,0);
-  ({ campos:vCampos, tarifas:vTarifas, dash:vDash, nuevo:vNuevo, juegos:vJuegos, torneos:vTorneos, jugadores:vJugadores, conceptos:vConceptos, usuarios:vUsuarios })[t]();
+  ({ reportes:vReportes, campos:vCampos, tarifas:vTarifas, dash:vDash, nuevo:vNuevo, juegos:vJuegos, torneos:vTorneos, jugadores:vJugadores, conceptos:vConceptos, usuarios:vUsuarios })[t]();
 }
 const main = () => $('#main');
 
@@ -763,6 +789,161 @@ async function setPagado(ids, val, silencioso){
   await q(sb.from('tc_cargos').update({ pagado: val, fecha_pago }).in('id', ids));
   S.cargos.forEach(c => { if (ids.includes(c.id)) { c.pagado = val; c.fecha_pago = fecha_pago; } });
   if (!silencioso) toast(val ? 'Pago registrado' : 'Pago desmarcado');
+}
+
+// ---------- Reportes ----------
+let repT = null, repD = '', repH = '', repV = 'jug', repOrden = 'asist';
+function datosRep(){
+  const juegos = S.juegos.filter(g => (!repT || g.torneo_id===Number(repT)) && (!repD || g.fecha>=repD) && (!repH || g.fecha<=repH))
+    .sort((a,b)=>a.fecha.localeCompare(b.fecha) || a.id-b.id);
+  return { juegos, ids: new Set(juegos.map(g=>g.id)) };
+}
+const rangoTxt = () => repD||repH ? `${repD?fdate(repD):'inicio'} – ${repH?fdate(repH):'hoy'}` : 'Toda la temporada';
+const repNombre = () => repT ? tName(Number(repT)) : 'Todos los torneos';
+function vReportes(){
+  if (repT === null) repT = String((S.torneos.find(t=>t.activo && S.juegos.some(g=>g.torneo_id===t.id)) || {}).id || '');
+  main().innerHTML = `<div class="card">
+    <div class="rep-head"><h2>Reportes</h2><div class="actions" style="margin:0"><button class="btn sm" id="repCsv">Descargar Excel</button><button class="btn sm wa" id="repWa">WhatsApp</button></div></div>
+    <div class="rep-filters">
+      <label>Torneo / liga<select id="rT"><option value="">Todos los torneos</option>${S.torneos.map(t=>`<option value="${t.id}" ${String(t.id)===repT?'selected':''}>${esc(t.nombre)}</option>`).join('')}</select></label>
+      <label>Desde<input type="date" id="rD" value="${repD}"></label>
+      <label>Hasta<input type="date" id="rH" value="${repH}"></label>
+    </div>
+    <div class="seg" style="margin:12px 0 0;grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Tipo de reporte">
+      <button type="button" data-v="jug" aria-pressed="${repV==='jug'}">Peloteros</button>
+      <button type="button" data-v="amp" aria-pressed="${repV==='amp'}"><span class="xs-hide">Costos de </span>ampayeo</button>
+    </div></div>
+  <div id="repBody"></div>`;
+  $('#rT').onchange = e => { repT = e.target.value; renderRep(); };
+  $('#rD').onchange = e => { repD = e.target.value; renderRep(); };
+  $('#rH').onchange = e => { repH = e.target.value; renderRep(); };
+  main().querySelectorAll('[data-v]').forEach(b => b.onclick = () => { repV = b.dataset.v; main().querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed', x===b)); renderRep(); });
+  $('#repCsv').onclick = () => exportarCsv();
+  $('#repWa').onclick = () => compartir(repV==='jug' ? txtRepJug() : txtRepAmp());
+  renderRep();
+}
+function renderRep(){ repV==='jug' ? repPeloteros() : repAmpayeo(); }
+
+// ---- Peloteros por torneo
+function filasPeloteros(){
+  const { juegos, ids } = datosRep();
+  const m = new Map();
+  if (repT) rosterOf(Number(repT)).forEach(j => m.set(j.id, { id:j.id, n:0, total:0, pagado:0, ultimo:'' }));
+  S.cargos.filter(c=>ids.has(c.juego_id)).forEach(c => {
+    const o = m.get(c.jugador_id) || { id:c.jugador_id, n:0, total:0, pagado:0, ultimo:'' };
+    const g = byId(S.juegos, c.juego_id);
+    o.n++; o.total += Number(c.monto); if (c.pagado) o.pagado += Number(c.monto); if (g.fecha > o.ultimo) o.ultimo = g.fecha;
+    m.set(c.jugador_id, o);
+  });
+  const filas = [...m.values()].map(o => ({ ...o, debe:o.total-o.pagado, asist: pct(o.n, juegos.length) }));
+  const orden = { asist:(a,b)=>b.n-a.n || jName(a.id).localeCompare(jName(b.id)), deuda:(a,b)=>b.debe-a.debe || jName(a.id).localeCompare(jName(b.id)), az:(a,b)=>jName(a.id).localeCompare(jName(b.id)) }[repOrden];
+  return { juegos, ids, filas: filas.sort(orden) };
+}
+function repPeloteros(){
+  const { juegos, ids, filas } = filasPeloteros();
+  const r = resumen(S.cargos.filter(c=>ids.has(c.juego_id)));
+  const conJuego = filas.filter(f=>f.n>0), prom = conJuego.length ? Math.round(conJuego.reduce((s,f)=>s+f.asist,0)/conJuego.length) : 0;
+  const estatus = f => f.n===0 ? '<span class="pill mid">Sin juegos</span>' : f.debe<=0.004 ? '<span class="pill ok">Al corriente</span>' : f.pagado>0 ? '<span class="pill mid">Parcial</span>' : '<span class="pill warn">Debe</span>';
+  let h = `<div class="card rep-sec">
+    <h3>Peloteros · ${esc(repNombre())}</h3><p class="small muted" style="margin:-4px 0 10px">${esc(rangoTxt())}</p>
+    <dl class="kpis">
+      <div><dt>Peloteros</dt><dd>${conJuego.length}<small>${filas.length-conJuego.length ? (filas.length-conJuego.length)+' sin jugar' : 'con al menos 1 juego'}</small></dd></div>
+      <div><dt>Juegos</dt><dd>${juegos.length}</dd></div>
+      <div><dt>Asistencia prom.</dt><dd>${prom}%</dd></div>
+      <div><dt>Cargado</dt><dd>${money(r.total)}</dd></div>
+      <div><dt>Pagado</dt><dd class="ok">${money(r.pagado)}</dd></div>
+      <div><dt>Debe</dt><dd class="warn">${money(r.pendiente)}</dd></div>
+    </dl>
+    <div class="chips" style="margin-bottom:10px">${[['asist','Más asistencia'],['deuda','Más adeudo'],['az','A–Z']].map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${repOrden===k}">${l}</button>`).join('')}</div>
+    <div class="mlist">${filas.map(f=>`<div class="mi" data-j="${f.id}"><div class="r1"><span class="t">${esc(jName(f.id))}</span>${f.debe>0.004?`<span class="amt warn">Debe ${money(f.debe)}</span>`:estatus(f)}</div>
+      <div class="sub">${f.n} de ${juegos.length} juegos (${f.asist}%) · cargado ${money(f.total)} · pagó ${money(f.pagado)}</div><div class="bar"><i style="width:${f.asist}%"></i></div></div>`).join('') || '<p class="muted">Sin datos para este filtro.</p>'}</div>
+    <div class="scroll"><table class="desk"><thead><tr><th>#</th><th>Pelotero</th><th class="num">Juegos</th><th>Asistencia</th><th class="num">Cargado</th><th class="num">Pagado</th><th class="num">Debe</th><th>Último juego</th><th>Estatus</th></tr></thead><tbody>
+    ${filas.map((f,i)=>`<tr class="click" data-j="${f.id}"><td class="muted">${i+1}</td><td><b>${esc(jName(f.id))}</b></td><td class="num">${f.n} / ${juegos.length}</td><td><div class="minibar"><div class="bar"><i style="width:${f.asist}%"></i></div><span class="small">${f.asist}%</span></div></td><td class="num">${money(f.total)}</td><td class="num">${money(f.pagado)}</td><td class="num">${money(f.debe)}</td><td>${f.ultimo?fdate(f.ultimo):'—'}</td><td>${estatus(f)}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">Sin datos para este filtro.</td></tr>'}
+    </tbody><tfoot><tr><td></td><td>Total</td><td class="num">${filas.reduce((s,f)=>s+f.n,0)}</td><td>${prom}% prom.</td><td class="num">${money(r.total)}</td><td class="num">${money(r.pagado)}</td><td class="num">${money(r.pendiente)}</td><td></td><td></td></tr></tfoot></table></div></div>`;
+  if (juegos.length && filas.length) {
+    h += `<div class="card rep-sec"><details ${juegos.length<=12?'open':''}><summary style="cursor:pointer"><h3 style="display:inline">Asistencia juego por juego</h3></summary>
+      <div class="scroll mxwrap" style="margin-top:10px"><table class="matrix"><thead><tr><th>Pelotero</th>${juegos.map(g=>`<th title="${esc(g.rival)}">${new Date(g.fecha+'T12:00:00').toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit'})}<br><span class="muted">${esc(g.rival.slice(0,8))}</span></th>`).join('')}<th>Total</th></tr></thead><tbody>
+      ${filas.map(f=>`<tr><td>${esc(jName(f.id))}</td>${juegos.map(g=>{ const c = S.cargos.find(x=>x.juego_id===g.id && x.jugador_id===f.id); return c ? (c.pagado?'<td class="ok" title="Pagó">✓</td>':'<td class="no" title="Debe">●</td>') : '<td class="na">–</td>'; }).join('')}<td><b>${f.n}</b></td></tr>`).join('')}
+      </tbody><tfoot><tr><td>Asistentes</td>${juegos.map(g=>`<td>${S.cargos.filter(c=>c.juego_id===g.id).length}</td>`).join('')}<td></td></tr></tfoot></table></div>
+      <p class="leyenda"><span style="color:var(--ok);font-weight:700">✓</span> asistió y pagó · <span style="color:var(--warn);font-weight:700">●</span> asistió y debe · – no asistió</p></details></div>`;
+  }
+  $('#repBody').innerHTML = h;
+  $('#repBody').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { repOrden = b.dataset.o; repPeloteros(); });
+  $('#repBody').querySelectorAll('[data-j]').forEach(el => el.onclick = () => cuentaJugador(Number(el.dataset.j), repT?Number(repT):null));
+}
+
+// ---- Costos de ampayeo
+function agrupar(juegos, clave){
+  const m = new Map();
+  juegos.forEach(g => { const k = clave(g); const o = m.get(k) || { k, n:0, amp:0, costo:0, juegos:[] };
+    o.n++; o.amp += g.num_ampayers||1; o.costo += Number(g.costo_total)||0; o.juegos.push(g); m.set(k, o); });
+  return [...m.values()].map(o => ({ ...o, prom: o.n ? o.costo/o.n : 0, caja: caja(o.juegos).esperada })).sort((a,b)=>b.costo-a.costo);
+}
+function tablaGrupo(titulo, col, filas, fmt){
+  if (!filas.length) return '';
+  const T = filas.reduce((t,f)=>({ n:t.n+f.n, amp:t.amp+f.amp, costo:t.costo+f.costo, caja:t.caja+f.caja }), { n:0, amp:0, costo:0, caja:0 });
+  return `<div class="card rep-sec"><h3>${titulo}</h3><div class="scroll"><table><thead><tr><th>${col}</th><th class="num">Juegos</th><th class="num">Ampayers</th><th class="num">Costo</th><th class="num">Promedio</th><th class="num">Caja</th></tr></thead><tbody>
+    ${filas.map(f=>`<tr><td><b>${esc(fmt(f.k))}</b></td><td class="num">${f.n}</td><td class="num">${f.amp}</td><td class="num">${money(f.costo)}</td><td class="num">${money(f.prom)}</td><td class="num">${money(f.caja)}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td>Total</td><td class="num">${T.n}</td><td class="num">${T.amp}</td><td class="num">${money(T.costo)}</td><td class="num">${money(T.n?T.costo/T.n:0)}</td><td class="num">${money(T.caja)}</td></tr></tfoot></table></div></div>`;
+}
+function repAmpayeo(){
+  const { juegos, ids } = datosRep();
+  const r = resumen(S.cargos.filter(c=>ids.has(c.juego_id))), cj = caja(juegos);
+  const amp = juegos.reduce((s,g)=>s+(g.num_ampayers||1),0);
+  let h = `<div class="card rep-sec"><h3>Costos de ampayeo · ${esc(repNombre())}</h3><p class="small muted" style="margin:-4px 0 10px">${esc(rangoTxt())}</p>
+    <dl class="kpis">
+      <div><dt>Juegos</dt><dd>${juegos.length}<small>${amp} ampayer${amp!==1?'s':''} en total</small></dd></div>
+      <div><dt>Costo ampayeo</dt><dd>${money(cj.costo)}</dd></div>
+      <div><dt>Promedio</dt><dd>${money(juegos.length?cj.costo/juegos.length:0)}<small>por juego</small></dd></div>
+      <div><dt>Cargado</dt><dd>${money(r.total)}<small>cuotas de peloteros</small></dd></div>
+      <div><dt>Cobrado</dt><dd class="ok">${money(r.pagado)}<small>${pct(r.pagado,r.total)}%</small></dd></div>
+      <div class="cajak"><dt>Caja</dt><dd>${money(cj.acumulada)}<small>de ${money(cj.esperada)} esperada</small></dd></div>
+    </dl></div>`;
+  h += tablaGrupo('Por campo', 'Campo', agrupar(juegos, g=>g.campo_id||0), k => k ? campoName(k) : 'SIN CAMPO');
+  h += tablaGrupo('Por número de ampayers', 'Ampayers', agrupar(juegos, g=>g.num_ampayers||1).sort((a,b)=>a.k-b.k), k => `${k} ampayer${k>1?'s':''}`);
+  if (!repT) h += tablaGrupo('Por torneo / liga', 'Torneo', agrupar(juegos, g=>g.torneo_id), k => tName(k));
+  h += `<div class="card rep-sec"><h3>Juego por juego</h3><div class="scroll"><table><thead><tr><th>Fecha</th><th>Rival</th>${repT?'':'<th>Torneo</th>'}<th>Campo</th><th class="num">Amp.</th><th class="num">Costo</th><th class="num">Asist.</th><th class="num">Cuota</th><th class="num">Cobrado</th><th class="num">Caja</th></tr></thead><tbody>
+    ${juegos.slice().reverse().map(g=>{ const cs = S.cargos.filter(c=>c.juego_id===g.id), rr = resumen(cs);
+      return `<tr class="click" data-g="${g.id}"><td>${fdate(g.fecha)}</td><td>vs ${esc(g.rival)}</td>${repT?'':`<td>${esc(tName(g.torneo_id))}</td>`}<td>${esc(campoName(g.campo_id)||'—')}</td><td class="num">${g.num_ampayers||1}</td><td class="num">${money(g.costo_total)}</td><td class="num">${cs.length}</td><td class="num">${money(Math.max(0,...cs.map(c=>Number(c.monto))))}</td><td class="num">${money(rr.pagado)}</td><td class="num">${money(caja([g]).esperada)}</td></tr>`; }).join('') || `<tr><td colspan="10" class="muted">Sin juegos para este filtro.</td></tr>`}
+    </tbody><tfoot><tr><td>Total</td><td>${juegos.length} juegos</td>${repT?'':'<td></td>'}<td></td><td class="num">${amp}</td><td class="num">${money(cj.costo)}</td><td class="num">${S.cargos.filter(c=>ids.has(c.juego_id)).length}</td><td></td><td class="num">${money(r.pagado)}</td><td class="num">${money(cj.esperada)}</td></tr></tfoot></table></div></div>`;
+  $('#repBody').innerHTML = h;
+  $('#repBody').querySelectorAll('[data-g]').forEach(el => el.onclick = () => verJuego(Number(el.dataset.g)));
+}
+
+// ---- Exportar a Excel (CSV) y compartir
+function exportarCsv(){
+  const q = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? '"' + t.replace(/"/g,'""') + '"' : t; };
+  const num = n => (Math.round((Number(n)||0)*100)/100).toFixed(2);
+  let rows;
+  if (repV==='jug') {
+    const { juegos, filas } = filasPeloteros();
+    rows = [['Pelotero','Juegos asistidos','Juegos del periodo','Asistencia %','Cargado','Pagado','Debe','Último juego'],
+      ...filas.map(f=>[jName(f.id), f.n, juegos.length, f.asist, num(f.total), num(f.pagado), num(f.debe), f.ultimo])];
+  } else {
+    const { juegos } = datosRep();
+    rows = [['Fecha','Torneo','Rival','Campo','Ampayers','Costo ampayeo','Asistentes','Cuota','Cargado','Cobrado','Caja'],
+      ...juegos.map(g=>{ const cs = S.cargos.filter(c=>c.juego_id===g.id), rr = resumen(cs);
+        return [g.fecha, tName(g.torneo_id), g.rival, campoName(g.campo_id), g.num_ampayers||1, num(g.costo_total), cs.length, num(Math.max(0,...cs.map(c=>Number(c.monto)))), num(rr.total), num(rr.pagado), num(caja([g]).esperada)]; })];
+  }
+  const csv = '﻿' + rows.map(r=>r.map(q).join(',')).join('\r\n');
+  const nombre = `talentoscuu_${repV==='jug'?'peloteros':'ampayeo'}_${repNombre().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-')}_${today()}.csv`;
+  const url = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000); toast('Reporte descargado');
+}
+function txtRepJug(){
+  const { juegos, ids, filas } = filasPeloteros(), r = resumen(S.cargos.filter(c=>ids.has(c.juego_id)));
+  return [`⚾ *TALENTOS CUU*`, `*Reporte de peloteros*`, LINEA, `🏆 ${repNombre()}`, `📅 ${rangoTxt()} · ${juegos.length} juegos`, LINEA,
+    ...filas.map((f,i)=>`${i+1}. ${jName(f.id)} — ${f.n}/${juegos.length} juegos${f.debe>0.004?` · debe *${money(f.debe)}*`:(f.n?' ✔️':'')}`),
+    LINEA, `💵 Cargado: ${money(r.total)}`, `✅ Pagado: ${money(r.pagado)}`, `⏳ *Pendiente: ${money(r.pendiente)}*`].join('\n');
+}
+function txtRepAmp(){
+  const { juegos } = datosRep(), cj = caja(juegos), amp = juegos.reduce((s,g)=>s+(g.num_ampayers||1),0);
+  const campos = agrupar(juegos, g=>g.campo_id||0);
+  return [`⚾ *TALENTOS CUU*`, `*Reporte de ampayeo*`, LINEA, `🏆 ${repNombre()}`, `📅 ${rangoTxt()}`, LINEA,
+    `🎯 Juegos: ${juegos.length} · ${amp} ampayer${amp!==1?'s':''}`, `💵 *Costo total: ${money(cj.costo)}*`, `📊 Promedio: ${money(juegos.length?cj.costo/juegos.length:0)} por juego`, '',
+    `📍 *Por campo*`, ...campos.map(f=>`• ${f.k?campoName(f.k):'SIN CAMPO'}: ${f.n} juego${f.n!==1?'s':''} · ${money(f.costo)}`), '',
+    `💰 Caja: ${money(cj.acumulada)} (esperada ${money(cj.esperada)})`].join('\n');
 }
 
 // ---------- Nuevo juego ----------
@@ -1125,7 +1306,7 @@ function confirmar(msg, si='Sí, continuar'){
 
 // Tablas con más de 3 columnas: en celular se muestran como tarjetas (cada celda con su etiqueta)
 function etiquetarTablas(root){
-  root.querySelectorAll('table:not(.resp):not(.desk)').forEach(t => {
+  root.querySelectorAll('table:not(.resp):not(.desk):not(.matrix)').forEach(t => {
     const ths = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
     if (ths.length <= 3) return;
     t.classList.add('resp');

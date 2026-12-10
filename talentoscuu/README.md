@@ -11,6 +11,14 @@ URL: https://ldbchihuahua.github.io/talentoscuu/
 3. **Correo de confirmación** (opcional): en *Authentication › Sign In / Providers › Email* puedes desactivar "Confirm email" para que las cuentas entren sin confirmar por correo.
 4. **Primer acceso**: el primer usuario que se registre con "Solicitar acceso" queda como **admin**. Los siguientes quedan **pendientes** hasta que el admin los activa en la pestaña *Usuarios*.
 
+## Reportes
+
+Pestaña *Reportes* (en celular, botón de la barra inferior). Filtros por torneo/liga y rango de fechas.
+
+- **Peloteros**: juegos asistidos y % de asistencia, cargado, pagado, debe, último juego y estatus; orden por asistencia, adeudo o A–Z; matriz de asistencia juego por juego (✓ pagó · ● debe · – no asistió).
+- **Costos de ampayeo**: costo total y promedio por juego, desglose por campo, por número de ampayers y por torneo, y detalle juego por juego con cuota, cobrado y caja.
+- **Descargar Excel** (CSV) y **WhatsApp** con el resumen del reporte.
+
 ## Recuperar contraseña
 
 En la pantalla de entrar: *¿Olvidaste tu contraseña?* → llega un correo con un enlace que regresa a la app para crear la contraseña nueva. Requiere en Supabase (*Authentication › URL Configuration*) Site URL `https://ldbchihuahua.github.io/talentoscuu/` y Redirect URL `https://ldbchihuahua.github.io/talentoscuu/**`.

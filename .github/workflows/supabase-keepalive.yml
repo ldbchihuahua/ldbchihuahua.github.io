@@ -1,0 +1,36 @@
+# Mantiene activo el proyecto de Supabase de la app Talentos CUU (ldbchihuahua.github.io/talentoscuu).
+# En el plan gratuito, Supabase pausa el proyecto tras ~7 días sin actividad; esta tarea
+# hace una consulta pequeña a la base cada 3 días. Si la base no responde, la tarea falla
+# y GitHub avisa por correo al dueño del repositorio.
+name: Supabase keep-alive (Talentos CUU)
+
+on:
+  schedule:
+    - cron: "17 15 */3 * *"   # cada 3 días, 09:17 hora de Chihuahua
+  workflow_dispatch: {}        # también se puede correr a mano desde la pestaña Actions
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: https://muackgffpnpdojzhduuk.supabase.co
+      # Llave pública (la misma que usa la app en el navegador). Se puede reemplazar con la variable de repo SUPABASE_KEY.
+      SUPABASE_KEY: ${{ vars.SUPABASE_KEY || 'sb_publishable_hFJLBtUaK6DuOe-FZFqUWg_ncj13tJQ' }}
+    steps:
+      - name: Consultar la base de datos
+        run: |
+          for intento in 1 2 3; do
+            code=$(curl -s -o respuesta.txt -w '%{http_code}' --max-time 30 \
+              -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY" \
+              "$SUPABASE_URL/rest/v1/tc_conceptos?select=id&limit=1" || echo 000)
+            echo "Intento $intento: HTTP $code"
+            if [ "$code" = "200" ]; then echo "Supabase activo ✅"; exit 0; fi
+            sleep 20
+          done
+          echo "::error::Supabase no respondió (HTTP $code). Puede estar pausado: entra a https://supabase.com/dashboard/project/muackgffpnpdojzhduuk y presiona Restore project."
+          cat respuesta.txt || true
+          exit 1

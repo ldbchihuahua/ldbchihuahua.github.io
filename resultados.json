@@ -173,8 +173,8 @@
    "campo": "Estadio Villa",
    "local": "dorados-c",
    "visita": "yankees",
-   "cl": null,
-   "cv": null,
+   "cl": 4,
+   "cv": 17,
    "estado": "",
    "nota": ""
   },

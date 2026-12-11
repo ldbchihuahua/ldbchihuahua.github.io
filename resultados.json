@@ -184,8 +184,8 @@
    "campo": "Estadio Monumental",
    "local": "dorados-a",
    "visita": "dorados-b",
-   "cl": null,
-   "cv": null,
+   "cl": 11,
+   "cv": 2,
    "estado": "",
    "nota": ""
   },

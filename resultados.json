@@ -129,10 +129,10 @@
    "campo": "Estadio Villa",
    "local": "guerreros",
    "visita": "dorados-c",
-   "cl": null,
-   "cv": null,
-   "estado": "",
-   "nota": ""
+   "cl": 7,
+   "cv": 0,
+   "estado": "forfeit",
+   "nota": "Gana Guerreros Cobach por forfeit (7-0)"
   },
   {
    "fecha": "2026-12-03",
@@ -140,8 +140,8 @@
    "campo": "Campo César Vega",
    "local": "bachilleres",
    "visita": "dorados-b",
-   "cl": null,
-   "cv": null,
+   "cl": 13,
+   "cv": 3,
    "estado": "",
    "nota": ""
   },
@@ -151,8 +151,8 @@
    "campo": "Estadio Villa",
    "local": "yankees",
    "visita": "dorados-a",
-   "cl": null,
-   "cv": null,
+   "cl": 0,
+   "cv": 6,
    "estado": "",
    "nota": ""
   },
@@ -162,8 +162,8 @@
    "campo": "Estadio Almanza",
    "local": "uchb",
    "visita": "guerreros",
-   "cl": null,
-   "cv": null,
+   "cl": 4,
+   "cv": 6,
    "estado": "",
    "nota": ""
   },

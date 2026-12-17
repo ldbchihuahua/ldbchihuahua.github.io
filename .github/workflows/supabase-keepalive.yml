@@ -1,12 +1,13 @@
 # Mantiene activo el proyecto de Supabase de la app Talentos CUU (ldbchihuahua.github.io/talentoscuu).
 # En el plan gratuito, Supabase pausa el proyecto tras ~7 días sin actividad; esta tarea
-# hace una consulta pequeña a la base cada 3 días. Si la base no responde, la tarea falla
+# hace una consulta pequeña a la base dos veces al día (GitHub a veces retrasa horas las tareas programadas). Si la base no responde, la tarea falla
 # y GitHub avisa por correo al dueño del repositorio.
 name: Supabase keep-alive (Talentos CUU)
 
 on:
   schedule:
-    - cron: "17 15 */3 * *"   # cada 3 días, 09:17 hora de Chihuahua
+    - cron: "17 15 * * *"     # diario, 09:17 hora de Chihuahua
+    - cron: "47 3 * * *"      # diario, 21:47 hora de Chihuahua (respaldo)
   workflow_dispatch: {}        # también se puede correr a mano desde la pestaña Actions
 
 permissions:
